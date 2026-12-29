@@ -20,7 +20,7 @@
     <form id="loginForm">
       <label>البريد الإلكتروني<input type="email" name="email" required dir="ltr" autocomplete="username"></label>
       <label>كلمة السر<input type="password" name="password" required dir="ltr" autocomplete="current-password"></label>
-      <button class="btn coral"><iconify-icon icon="ph:sign-in-bold"></iconify-icon> دخول</button>
+      <button type="submit" class="btn coral"><iconify-icon icon="ph:sign-in-bold"></iconify-icon> دخول</button>
     </form>
     <p style="margin-top:1rem"><a class="muted" href="index.html">رجوع للموقع</a></p>
   </div>
@@ -31,17 +31,38 @@
 <script src="js/data.js"></script>
 <script src="js/ui.js"></script>
 <script>
-  renderScene($('#scene'));
-  db?.auth.getSession().then(({ data }) => data.session && location.replace('dashboard.html'));
+  if (typeof renderScene === 'function' && typeof $ === 'function') {
+    renderScene($('#scene'));
+  }
 
-  $('#loginForm').onsubmit = async e => {
+  const client = (typeof db !== 'undefined' && db)
+    ? db
+    : window.supabase.createClient(
+        "https://keewxlhafwkdhqekmtqv.supabase.co",
+        "sb_publishable_1ZOTJxcXGXB28tPxxhIp3Q_w5Ak1koz"
+      );
+
+  client.auth.getSession().then(({ data }) => {
+    if (data?.session) location.replace('dashboard.html');
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!db) return toast('اربط قاعدة البيانات في js/config.js الأول', true);
     const f = e.target;
-    const { error } = await db.auth.signInWithPassword({ email: f.email.value, password: f.password.value });
-    if (error) return toast('البريد أو كلمة السر غلط', true);
+    const { error } = await client.auth.signInWithPassword({
+      email: f.email.value.trim(),
+      password: f.password.value
+    });
+    if (error) {
+      if (typeof toast === 'function') {
+        toast('البريد أو كلمة السر غلط', true);
+      } else {
+        alert('البريد أو كلمة السر غلط: ' + error.message);
+      }
+      return;
+    }
     location.href = 'dashboard.html';
-  };
+  });
 </script>
 </body>
 </html>
