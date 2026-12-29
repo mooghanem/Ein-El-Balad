@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عين البلد — صوّر وبلّغ وتابع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="badge"><iconify-icon icon="ph:eye-fill"></iconify-icon></span>عين البلد</a>
+    <nav class="links" aria-label="أقسام الموقع">
+      <a href="#problems">المشاكل</a><a href="#report">بلّغ</a><a href="#track">تابع بلاغك</a><a href="#how">إزاي بيشتغل</a>
+    </nav>
+    <div class="actions">
+      <a href="login.html" class="btn ghost small">دخول المشرفين</a>
+      <a href="#report" class="btn dark small">بلّغ دلوقتي</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <span class="pill"><iconify-icon icon="ph:sparkle-fill"></iconify-icon> صوتك يوصل للمسؤول</span>
+    <h1>شارعك فيه مشكلة؟ صوّرها
+      <span class="squiggle">وبلّغ<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C40 2 70 14 110 7S170 3 197 8" fill="none" stroke="#fb7185" stroke-width="5" stroke-linecap="round"/></svg></span>
+    </h1>
+    <p class="muted">صرف طافح، بالوعة مكشوفة، نور مقطوع. البلاغ بيروح لرئيس مدينتك، والوزارة تقدر تتابعه وتتحقق منه.</p>
+    <div class="actions">
+      <a href="#report" class="btn coral"><iconify-icon icon="ph:camera-fill"></iconify-icon> صوّر وبلّغ</a>
+      <a href="#track" class="btn ghost"><iconify-icon icon="ph:magnifying-glass-bold"></iconify-icon> تابع بلاغك</a>
+    </div>
+    <p class="muted" style="margin-top:1rem">من غير حساب ولا كلمة سر.</p>
+  </div>
+
+  <div class="scene" id="scene"></div>
+
+  <section class="wrap narrow center">
+    <h2>المشكلة متفضلش في الشارع. بلّغ وتابعها لحد ما تتحل.</h2>
+  </section>
+
+  <section class="wrap grid two" style="padding-top:0">
+    <article class="card">
+      <span class="tileicon sky-tone"><iconify-icon icon="ph:users-three-fill"></iconify-icon></span>
+      <h3>للمواطن</h3>
+      <p class="muted">صوّر، حدد المكان على الخريطة، وخد كود تتابع بيه. ولو اتقال إنها اتحلت، أنت اللي تأكد.</p>
+      <a class="btn sky" href="#report">ابدأ بلاغ</a>
+    </article>
+    <article class="card">
+      <span class="tileicon coral-tone"><iconify-icon icon="ph:clipboard-text-fill"></iconify-icon></span>
+      <h3>للمسؤول</h3>
+      <p class="muted">رئيس المدينة يشوف بلاغات مدينته، والوزارة تشوف الكل: المتأخر، والمحتاج معاينة، وأكتر الاحتياجات.</p>
+      <a class="btn coral" href="login.html">دخول المشرفين</a>
+    </article>
+  </section>
+
+  <section class="wrap center" id="problems">
+    <h2>اختار المشكلة</h2>
+    <p class="muted">مشاكل جاهزة، أو اكتب اللي محتاجه.</p>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="wrap narrow" id="report">
+    <div class="card">
+      <h2 class="center">قدّم بلاغ</h2>
+      <div class="note">لو فيه خطر على الأرواح اتصل فوراً بالنجدة 122 أو الحماية المدنية 180.</div>
+      <div class="tabs" id="kinds">
+        <button type="button" class="btn ghost" data-kind="problem" aria-pressed="true">مشكلة</button>
+        <button type="button" class="btn ghost" data-kind="need" aria-pressed="false">احتياج</button>
+        <button type="button" class="btn ghost" data-kind="integrity" aria-pressed="false">شكوى على مسؤول</button>
+      </div>
+      <p class="note" id="secret" hidden>الشكوى دي بتروح للوزارة بس، ورئيس المدينة وموظفينه مش بيشوفوها.</p>
+      <form id="reportForm">
+        <label>نوع البلاغ<select name="type" required></select></label>
+        <label id="officialBox" hidden>اسم الموظف أو وظيفته<input name="official" maxlength="120"></label>
+        <div class="row">
+          <label>المحافظة<select name="governorate" required></select></label>
+          <label>المدينة / المركز<select name="city" required></select></label>
+        </div>
+        <label>العنوان بالتفصيل<input name="address" required minlength="5" maxlength="200" placeholder="الشارع وأقرب علامة مميزة"></label>
+        <label>احكي اللي حاصل<textarea name="description" rows="3" maxlength="1000"></textarea></label>
+        <label>صورة المشكلة<input type="file" name="photo" accept="image/*"></label>
+        <img id="preview" alt="معاينة الصورة" hidden>
+        <label>المكان على الخريطة (اختياري)</label>
+        <button type="button" class="btn ghost small" id="locate"><iconify-icon icon="ph:map-pin-fill"></iconify-icon> حدد مكاني</button>
+        <span class="muted" id="where">أو دوس على الخريطة</span>
+        <div id="map"></div>
+        <label>الاسم الثلاثي<input name="name" required maxlength="80" autocomplete="name"></label>
+        <div class="row">
+          <label>الرقم القومي<input name="nid" required inputmode="numeric" maxlength="14" dir="ltr"></label>
+          <label>رقم الموبايل<input name="phone" required inputmode="tel" maxlength="11" dir="ltr" autocomplete="tel"></label>
+        </div>
+        <p class="note">نموذج تجريبي لمسابقة، مش موقع حكومي رسمي. استخدم بيانات تجريبية ومتكتبش رقمك القومي الحقيقي.</p>
+        <p class="center"><button class="btn coral" id="send"><iconify-icon icon="ph:paper-plane-tilt-fill"></iconify-icon> ابعت البلاغ</button></p>
+      </form>
+      <div id="done" class="center" hidden>
+        <h3>بلاغك وصل ✅</h3>
+        <p>احفظ الكود ده عشان تتابع:</p>
+        <p class="code" id="code"></p>
+        <button type="button" class="btn ghost" id="again">بلاغ جديد</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap narrow" id="track">
+    <div class="card">
+      <h2 class="center">تابع بلاغك</h2>
+      <form id="trackForm">
+        <div class="row">
+          <label>كود البلاغ<input name="code" required dir="ltr" placeholder="EB-XXXXXXXX"></label>
+          <label>رقم الموبايل<input name="phone" required dir="ltr" inputmode="tel"></label>
+        </div>
+        <p class="center" style="margin-top:1rem"><button class="btn sky">اعرف الحالة</button></p>
+      </form>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="wrap center">
+      <h2>من الصورة للحل</h2>
+      <div class="grid three" style="margin-top:2.5rem">
+        <article class="card step"><span class="num">1</span><span class="tileicon sky-tone"><iconify-icon icon="ph:camera-fill"></iconify-icon></span><h3>صوّر</h3><p class="muted">صورة ومكان ووصف قصير.</p></article>
+        <article class="card step"><span class="num">2</span><span class="tileicon coral-tone"><iconify-icon icon="ph:wrench-fill"></iconify-icon></span><h3>التنفيذ</h3><p class="muted">رئيس المدينة يستلم، ويصوّر بعد الإصلاح.</p></article>
+        <article class="card step"><span class="num">3</span><span class="tileicon ink-tone"><iconify-icon icon="ph:seal-check-fill"></iconify-icon></span><h3>التحقق</h3><p class="muted">أنت تأكد، والوزارة تبعت اللي يعاين.</p></article>
+      </div>
+      <div class="grid four" style="margin-top:2rem">
+        <div class="stat"><b id="s_total">—</b><span class="muted">بلاغ</span></div>
+        <div class="stat"><b id="s_resolved">—</b><span class="muted">اتحل</span></div>
+        <div class="stat"><b id="s_verified">—</b><span class="muted">اتحقق منه</span></div>
+        <div class="stat"><b id="s_cities">—</b><span class="muted">مدينة ومركز</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="cta">
+      <iconify-icon icon="ph:cloud-fill" class="c1"></iconify-icon>
+      <iconify-icon icon="ph:cloud-fill" class="c2"></iconify-icon>
+      <h2>بلدك محتاجة عينك</h2>
+      <p>صورة واحدة ممكن تمنع حادثة.</p>
+      <div class="actions" style="margin-top:1.2rem"><a href="#report" class="btn coral">بلّغ دلوقتي</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="grid four">
+      <div><div class="logo"><span class="badge"><iconify-icon icon="ph:eye-fill"></iconify-icon></span>عين البلد</div><p class="muted">صوّر، بلّغ، وتابع.</p></div>
+      <div><h4>الموقع</h4><a href="#report">بلّغ</a><a href="#track">تابع</a></div>
+      <div><h4>المشرفين</h4><a href="login.html">تسجيل الدخول</a></div>
+      <div><h4>طوارئ</h4><a href="tel:122">النجدة 122</a><a href="tel:180">الحماية المدنية 180</a></div>
+    </div>
+    <p class="bottom muted">© 2026 عين البلد — مشروع طلابي مقترح لخدمة الإدارة المحلية. ليس موقعًا حكوميًا رسميًا.</p>
+  </div>
+</footer>
+
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

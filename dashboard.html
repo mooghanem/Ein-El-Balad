@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة البلاغات — عين البلد</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="badge"><iconify-icon icon="ph:eye-fill"></iconify-icon></span>عين البلد</a>
+    <b id="who"></b>
+    <button class="btn dark small" id="logout">خروج</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid four" style="margin-top:1.5rem">
+    <div class="card stat"><b id="n_all">0</b>كل البلاغات</div>
+    <div class="card stat"><b id="n_open">0</b>مفتوحة</div>
+    <div class="card stat"><b id="n_late">0</b>متأخرة</div>
+    <div class="card stat"><b id="n_done">0</b>اتحلت</div>
+  </div>
+
+  <div class="toolbar">
+    <input id="q" placeholder="كود أو عنوان" aria-label="بحث">
+    <select id="f_kind" aria-label="النوع">
+      <option value="">كل الأنواع</option><option value="problem">مشاكل</option>
+      <option value="need">احتياجات</option><option value="integrity">شكاوى على مسؤولين</option>
+    </select>
+    <select id="f_status" aria-label="الحالة"><option value="">كل الحالات</option></select>
+    <select id="f_gov" aria-label="المحافظة"><option value="">كل المحافظات</option></select>
+    <label style="margin:0"><input type="checkbox" id="f_late" style="width:auto"> المتأخر بس</label>
+    <button class="btn ghost small" id="refresh">تحديث</button>
+    <button class="btn sky small" id="csv">تحميل Excel (CSV)</button>
+  </div>
+
+  <div id="dmap"></div>
+  <div class="grid three" id="list" style="margin-top:1.5rem"></div>
+
+  <div class="card" style="margin:2rem 0">
+    <h2>أكتر المشاكل والاحتياجات في كل مدينة</h2>
+    <table><thead><tr><th>المدينة</th><th>البلاغ</th><th>العدد</th></tr></thead><tbody id="needs"></tbody></table>
+  </div>
+</main>
+
+<dialog id="detail"></dialog>
+
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
