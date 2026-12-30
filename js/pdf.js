@@ -58,13 +58,7 @@ function einFormatDate(d) {
 }
 
 function openEinPrintSheet(title, bodyHtml) {
-  const win = window.open('', '_blank', 'width=900,height=780');
-  if (!win) {
-    alert('اسمح بفتح النوافذ المنبثقة (Pop-ups) عشان تحمل ملف الـ PDF');
-    return;
-  }
-
-  win.document.write(`<!doctype html>
+  const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -74,11 +68,9 @@ function openEinPrintSheet(title, bodyHtml) {
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px;
+      padding: 20px;
       font-family: 'Baloo Bhaijaan 2', 'Poppins', sans-serif;
       background-color: #fdf9f3;
-      background-image: radial-gradient(rgba(31,36,51,0.06) 1px, transparent 1px);
-      background-size: 22px 22px;
       color: #1f2433;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -89,7 +81,6 @@ function openEinPrintSheet(title, bodyHtml) {
       background: #ffffff;
       border-radius: 28px;
       border: 1px solid rgba(31,36,51,0.08);
-      box-shadow: 0 18px 40px -20px rgba(31,36,51,0.22);
       overflow: hidden;
     }
     .head {
@@ -100,24 +91,9 @@ function openEinPrintSheet(title, bodyHtml) {
       border-bottom: 1px solid rgba(31,36,51,0.06);
       background: #fdf9f3;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 800;
-      color: #0c4a6e;
-      letter-spacing: -0.02em;
-    }
-    .brand small {
-      display: block;
-      font-size: 12px;
-      color: rgba(31,36,51,0.65);
-      margin-top: -2px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 24px; font-weight: 800; color: #0c4a6e; letter-spacing: -0.02em; }
+    .brand small { display: block; font-size: 12px; color: rgba(31,36,51,0.65); margin-top: -2px; }
     .code-pill {
       display: inline-block;
       padding: 6px 14px;
@@ -131,92 +107,21 @@ function openEinPrintSheet(title, bodyHtml) {
       direction: ltr;
     }
     .content { padding: 22px 24px; }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 14px 0 18px;
-    }
-    .field {
-      background: #fdf9f3;
-      border: 1px solid rgba(31,36,51,0.07);
-      border-radius: 16px;
-      padding: 10px 14px;
-    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 18px; }
+    .field { background: #fdf9f3; border: 1px solid rgba(31,36,51,0.07); border-radius: 16px; padding: 10px 14px; }
     .field.full { grid-column: 1 / -1; }
-    .field b {
-      display: block;
-      font-size: 12px;
-      color: rgba(31,36,51,0.62);
-      margin-bottom: 2px;
-    }
-    .field span {
-      font-size: 15px;
-      font-weight: 700;
-      color: #1f2433;
-      word-break: break-word;
-    }
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #0c4a6e;
-      margin: 18px 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      background: #e0f2fe;
-      color: #0c4a6e;
-    }
+    .field b { display: block; font-size: 12px; color: rgba(31,36,51,0.62); margin-bottom: 2px; }
+    .field span { font-size: 15px; font-weight: 700; color: #1f2433; word-break: break-word; }
+    .section-title { font-size: 16px; font-weight: 800; color: #0c4a6e; margin: 18px 0 10px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e0f2fe; color: #0c4a6e; }
     .badge.rejected { background: #ffe4e6; color: #be123c; }
     .badge.done { background: #dcfce7; color: #166534; }
-    .photos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 10px 0 18px;
-    }
-    .photos figure {
-      margin: 0;
-      background: #fdf9f3;
-      border: 1px solid rgba(31,36,51,0.08);
-      border-radius: 18px;
-      padding: 8px;
-    }
-    .photos img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      border-radius: 12px;
-      display: block;
-    }
-    .photos figcaption {
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(31,36,51,0.7);
-      margin-top: 6px;
-      text-align: center;
-    }
-    .log {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 8px;
-    }
-    .log li {
-      background: #fdf9f3;
-      border-right: 4px solid #38bdf8;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
-    }
+    .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 18px; }
+    .photos figure { margin: 0; background: #fdf9f3; border: 1px solid rgba(31,36,51,0.08); border-radius: 18px; padding: 8px; }
+    .photos img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; display: block; }
+    .photos figcaption { font-size: 12px; font-weight: 700; color: rgba(31,36,51,0.7); margin-top: 6px; text-align: center; }
+    .log { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .log li { background: #fdf9f3; border-right: 4px solid #38bdf8; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
     .log li.rejected { border-right-color: #f43f5e; background: #fff1f2; }
     .log li small { color: rgba(31,36,51,0.6); font-size: 12px; margin-right: 8px; }
     .foot {
@@ -229,39 +134,13 @@ function openEinPrintSheet(title, bodyHtml) {
       font-size: 12px;
       color: rgba(31,36,51,0.65);
     }
-    .actions-bar {
-      max-width: 780px;
-      margin: 0 auto 14px;
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-    .btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 22px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn.coral { background: #fb7185; color: #fff; }
-    .btn.ghost { background: #fff; color: #1f2433; border: 1px solid rgba(31,36,51,0.12); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid rgba(31,36,51,0.08); text-align: right; }
     th { background: #e0f2fe; color: #0c4a6e; font-weight: 800; }
-    @media print {
-      body { padding: 0; background: #fff; }
-      .actions-bar { display: none; }
-      .sheet { box-shadow: none; border: none; border-radius: 0; }
-    }
+    @media print { body { padding: 0; background: #fff; } .sheet { border: none; border-radius: 0; } }
   </style>
 </head>
 <body>
-  <div class="actions-bar">
-    <button class="btn ghost" onclick="window.close()">إغلاق</button>
-    <button class="btn coral" onclick="window.print()">حفظ كـ PDF / طباعة</button>
-  </div>
   <div class="sheet">
     ${EIN_MASCOTS_SVG}
     ${bodyHtml}
@@ -270,14 +149,31 @@ function openEinPrintSheet(title, bodyHtml) {
       <span>تم الإصدار: ${einEsc(einFormatDate(new Date()))}</span>
     </div>
   </div>
-  <script>
-    window.addEventListener('load', () => {
-      setTimeout(() => { window.print(); }, 450);
-    });
-  </script>
 </body>
-</html>`);
-  win.document.close();
+</html>`;
+
+  const old = document.getElementById('ein-print-frame');
+  if (old) old.remove();
+
+  const iframe = document.createElement('iframe');
+  iframe.id = 'ein-print-frame';
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+
+  setTimeout(() => {
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+  }, 500);
 }
 
 window.downloadEinReportPDF = function (r) {
