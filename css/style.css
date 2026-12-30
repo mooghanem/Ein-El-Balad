@@ -111,7 +111,7 @@ input,select,textarea { width:100%; font:inherit; padding:.7rem 1rem; margin-top
 input:focus,select:focus,textarea:focus { border-color:var(--sky); }
 .tabs { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin:1.2rem 0; }
 .tabs button[aria-pressed="true"] { background:var(--ink); color:var(--cream); }
-#map,#dmap { height:280px; border-radius:1.25rem; margin-top:.6rem; z-index:0; direction:ltr; }
+#map,#dmap { width:100%; height:320px; border-radius:1.25rem; margin-top:.6rem; z-index:0; direction:ltr; }
 #preview { max-height:220px; border-radius:1.25rem; margin-top:.8rem; }
 .note { background:rgba(251,113,133,.12); border-radius:1rem; padding:.7rem 1rem; margin-top:1rem; font-size:.92rem; }
 .code { font-size:2rem; font-weight:800; color:var(--sky-ink); direction:ltr; }
