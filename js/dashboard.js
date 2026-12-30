@@ -50,6 +50,31 @@ async function start() {
   $('#f_gov').hidden = me.role !== 'ministry';
   if (me.role !== 'ministry') $('#f_kind [value=integrity]').remove();
 
+  // Auto-add PDF Summary button next to CSV button if not already in dashboard.html
+  const csvBtn = $('#csv');
+  if (csvBtn && !$('#pdfAll')) {
+    csvBtn.insertAdjacentHTML('afterend', ' <button type="button" class="btn sky small" id="pdfAll">تحميل كل البلاغات (PDF)</button>');
+    $('#pdfAll').onclick = () => {
+      if (typeof window.downloadEinSummaryPDF === 'function') {
+        window.downloadEinSummaryPDF(
+          shown.map(r => ({
+            code: r.code,
+            gov: r.governorate,
+            city: r.city,
+            type: typeById(r.type_id).name,
+            rawStatus: r.status,
+            status: statusName(r.status, r.kind),
+            address: r.address,
+            date: r.created_at
+          })),
+          me.role === 'ministry' ? 'ملخص بلاغات كل الجمهورية' : `ملخص بلاغات ${me.city}`
+        );
+      } else {
+        toast('تأكد من إضافة js/pdf.js في dashboard.html', true);
+      }
+    };
+  }
+
   if (window.L) {
     map = L.map('dmap').setView([26.8, 30.8], 6);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
@@ -112,26 +137,33 @@ function render() {
   }).join('');
 }
 
-async function photoTag(path, label) {
-  if (!path) return '';
+async function getSignedUrl(path) {
+  if (!path) return null;
   const { data } = await db.storage.from('report-photos').createSignedUrl(path, 600);
-  return data ? `<figure><img src="${esc(data.signedUrl)}" alt="${label}"><figcaption>${label}</figcaption></figure>` : '';
+  return data ? data.signedUrl : null;
+}
+
+function photoHtml(url, label) {
+  return url ? `<figure><img src="${esc(url)}" alt="${label}"><figcaption>${label}</figcaption></figure>` : '';
 }
 
 async function openReport(id) {
   const r = reports.find(x => x.id === id);
   const t = typeById(r.type_id);
-  const [{ data: updates }, identity, before, after] = await Promise.all([
+  const [{ data: updates }, identity, beforeUrl, afterUrl] = await Promise.all([
     db.from('report_updates').select('*').eq('report_id', id).order('id'),
     me.role === 'ministry' ? db.from('report_identity').select('national_id').eq('report_id', id).maybeSingle() : { data: null },
-    photoTag(r.before_photo, 'قبل'),
-    photoTag(r.after_photo, 'بعد')
+    getSignedUrl(r.before_photo),
+    getSignedUrl(r.after_photo)
   ]);
 
   const actions = actionsFor(r);
 
   $('#detail').innerHTML = `
-    <button class="btn ghost small" id="close">إغلاق</button>
+    <p class="actions" style="justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+      <button class="btn ghost small" id="close">إغلاق</button>
+      <button class="btn coral small" id="dlReport">تحميل التقرير (PDF)</button>
+    </p>
     <h2>${esc(t.name)}</h2>
     <p><span class="chip">${statusName(r.status, r.kind)}</span> ${r.code}${r.citizen_confirmed ? ` · ${checkSvgSmall} المواطن أكد الحل` : ''}</p>
     <p><b>المكان:</b> ${esc(r.governorate)} — ${esc(r.city)} — ${esc(r.address)}
@@ -141,7 +173,7 @@ async function openReport(id) {
     <p><b>المُبلّغ:</b> ${esc(r.reporter_name)} — <span dir="ltr">${esc(r.reporter_phone)}</span></p>
     ${identity.data ? `<p><b>الرقم القومي:</b> <span dir="ltr">${esc(identity.data.national_id)}</span></p>` : ''}
     <p><b>الموعد النهائي:</b> ${fmtDate(r.due_at)}</p>
-    <div class="photos">${before}${after}</div>
+    <div class="photos">${photoHtml(beforeUrl, 'قبل')}${photoHtml(afterUrl, 'بعد')}</div>
     <ul class="timeline">${(updates || []).map(u =>
       `<li><b>${statusName(u.status, r.kind)}</b> <small class="muted">${fmtDate(u.created_at)}</small><br>${esc(u.note)}</li>`).join('')}</ul>
     ${actions.length ? `
@@ -160,6 +192,40 @@ async function openReport(id) {
   }
 
   $('#close').onclick = () => $('#detail').close();
+  $('#dlReport').onclick = () => {
+    if (typeof window.downloadEinReportPDF === 'function') {
+      window.downloadEinReportPDF({
+        docTitle: 'تقرير بلاغ رسمي — لوحة المشرفين',
+        code: r.code,
+        typeName: t.name,
+        status: r.status,
+        statusLabel: statusName(r.status, r.kind),
+        name: r.reporter_name,
+        phone: r.reporter_phone,
+        nid: identity.data?.national_id || '',
+        governorate: r.governorate,
+        city: r.city,
+        address: r.address,
+        official: r.official_name,
+        description: r.description,
+        lat: r.lat,
+        lng: r.lng,
+        dueAt: r.due_at,
+        createdAt: r.created_at,
+        beforeUrl,
+        afterUrl,
+        updates: (updates || []).map(u => ({
+          status: u.status,
+          label: statusName(u.status, r.kind),
+          at: u.created_at,
+          note: u.note
+        }))
+      });
+    } else {
+      toast('تأكد من إضافة js/pdf.js في dashboard.html', true);
+    }
+  };
+
   $('#detail').querySelectorAll('[data-status]').forEach(b => b.onclick = async () => {
     const nextStatus = b.dataset.status;
     const noteText = noteEl ? noteEl.value.trim() : '';
@@ -198,11 +264,11 @@ async function openReport(id) {
 $('#csv').onclick = () => {
   const cell = v => {
     let s = String(v ?? '');
-    if (/^[=+\-@]/.test(s)) s = "'" + s;   // stops Excel running user text as a formula
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
     return `"${s.replace(/"/g, '""')}"`;
   };
-  const rows = [['الكود', 'المحافظة', 'المدينة', 'البلاغ', 'الحالة', 'العنوان', 'التاريخ'],
-    ...shown.map(r => [r.code, r.governorate, r.city, typeById(r.type_id).name, statusName(r.status, r.kind), r.address, r.created_at])];
+  const rows = [['الكود', 'المحافظة', 'المدينة', 'البلاغ', 'الحالة', 'العنوان', 'الوصف', 'التاريخ'],
+    ...shown.map(r => [r.code, r.governorate, r.city, typeById(r.type_id).name, statusName(r.status, r.kind), r.address, r.description, r.created_at])];
   const blob = new Blob(['\ufeff' + rows.map(row => row.map(cell).join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
