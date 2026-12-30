@@ -4,6 +4,12 @@ let me, reports = [], shown = [], map, layer;
 const isDone = r => ['resolved', 'verified', 'rejected'].includes(r.status);
 const isLate = r => !isDone(r) && new Date(r.due_at) < new Date();
 
+// Clean SVG checkmark matching Ein El-Balad palette
+const checkSvgSmall = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:-3px;margin-left:4px" aria-hidden="true">
+  <circle cx="12" cy="12" r="11" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+  <path d="M7 12.5L10.3 15.8L17 8.8" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 // Open reports of the same type within about 150 m = higher priority
 function countSimilar() {
   const open = reports.filter(r => !isDone(r) && r.lat != null);
@@ -127,7 +133,7 @@ async function openReport(id) {
   $('#detail').innerHTML = `
     <button class="btn ghost small" id="close">إغلاق</button>
     <h2>${esc(t.name)}</h2>
-    <p><span class="chip">${statusName(r.status, r.kind)}</span> ${r.code}${r.citizen_confirmed ? ' · ✅ المواطن أكد الحل' : ''}</p>
+    <p><span class="chip">${statusName(r.status, r.kind)}</span> ${r.code}${r.citizen_confirmed ? ` · ${checkSvgSmall} المواطن أكد الحل` : ''}</p>
     <p><b>المكان:</b> ${esc(r.governorate)} — ${esc(r.city)} — ${esc(r.address)}
       ${r.lat != null ? `<a class="chip" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${Number(r.lat)}&mlon=${Number(r.lng)}#map=18/${Number(r.lat)}/${Number(r.lng)}">افتح الخريطة</a>` : ''}</p>
     <p><b>الوصف:</b> ${esc(r.description) || '—'}</p>
@@ -139,20 +145,41 @@ async function openReport(id) {
     <ul class="timeline">${(updates || []).map(u =>
       `<li><b>${statusName(u.status, r.kind)}</b> <small class="muted">${fmtDate(u.created_at)}</small><br>${esc(u.note)}</li>`).join('')}</ul>
     ${actions.length ? `
-      <label>ملاحظة (تظهر لصاحب البلاغ)<textarea id="note" maxlength="500" rows="2"></textarea></label>
+      <label id="noteLabel">ملاحظة / سبب الرفض (تظهر لصاحب البلاغ)
+        <textarea id="note" maxlength="500" rows="2" placeholder="اكتب ملاحظتك أو سبب الرفض هنا..."></textarea>
+      </label>
       <label>صورة بعد الإصلاح<input type="file" id="after" accept="image/*"></label>
       <p class="actions" style="margin-top:1rem">${actions.map(s =>
         `<button class="btn ${s === 'rejected' ? 'ghost' : 'sky'} small" data-status="${s}">${actionName(s, r.kind)}</button>`).join('')}</p>` : ''}`;
 
+  const noteEl = $('#note');
+  if (noteEl) {
+    noteEl.oninput = () => {
+      noteEl.style.borderColor = '';
+    };
+  }
+
   $('#close').onclick = () => $('#detail').close();
   $('#detail').querySelectorAll('[data-status]').forEach(b => b.onclick = async () => {
+    const nextStatus = b.dataset.status;
+    const noteText = noteEl ? noteEl.value.trim() : '';
+
+    if (nextStatus === 'rejected' && !noteText) {
+      if (noteEl) {
+        noteEl.style.borderColor = '#e11d48';
+        noteEl.placeholder = 'اكتب سبب الرفض هنا (إجباري)...';
+        noteEl.focus();
+      }
+      return toast('اكتب سبب الرفض في خانة الملاحظة فوق', true);
+    }
+
     b.disabled = true;
     try {
       const file = $('#after').files[0];
       const { error } = await db.rpc('staff_update', {
         p_report: id,
-        p_status: b.dataset.status,
-        p_note: $('#note').value,
+        p_status: nextStatus,
+        p_note: noteText,
         p_after_photo: file ? await uploadPhoto('after', file) : null
       });
       if (error) throw error;
