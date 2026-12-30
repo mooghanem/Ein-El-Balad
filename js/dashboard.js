@@ -79,6 +79,7 @@ async function start() {
     map = L.map('dmap').setView([26.8, 30.8], 6);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
     layer = L.layerGroup().addTo(map);
+    setTimeout(() => map.invalidateSize(), 300);
   }
   load();
 }
@@ -124,6 +125,7 @@ function render() {
     shown.filter(r => r.lat != null).forEach(r =>
       L.circleMarker([r.lat, r.lng], { radius: 8, fillOpacity: .85, color: isLate(r) ? '#f43f5e' : isDone(r) ? '#10b981' : '#0ea5e9' })
         .on('click', () => openReport(r.id)).addTo(layer));
+    if (map) setTimeout(() => map.invalidateSize(), 150);
   }
 
   const counts = {};
