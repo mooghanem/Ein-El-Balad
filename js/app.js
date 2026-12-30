@@ -5,6 +5,7 @@ const form = $('#reportForm');
 let kind = 'problem';
 let point = null;
 let map, marker;
+let lastSubmittedReport = null;
 
 // Clean inline SVG checkmark matching Ein El-Balad palette
 const doneSvgHtml = `<div id="doneSvg" style="display:flex;justify-content:center;margin:0 auto .75rem;">
@@ -15,7 +16,6 @@ const doneSvgHtml = `<div id="doneSvg" style="display:flex;justify-content:cente
   </svg>
 </div>`;
 
-// Replace any green checkmark emoji in the #done box with the custom SVG
 (function upgradeDoneIcon() {
   const doneEl = $('#done');
   if (!doneEl) return;
@@ -123,9 +123,45 @@ form.onsubmit = async e => {
       p_phone: phone
     });
     if (error) throw error;
+
+    const selectedType = TYPES.find(t => t.id === form.elements.type.value);
+    lastSubmittedReport = {
+      docTitle: 'إيصال استلام بلاغ',
+      code: data,
+      typeName: selectedType ? selectedType.name : form.elements.type.value,
+      status: 'new',
+      statusLabel: 'جديد — تم الاستلام',
+      name,
+      nid,
+      phone,
+      governorate: form.governorate.value,
+      city: form.city.value,
+      address: form.address.value,
+      description: form.description.value,
+      official: form.official.value,
+      lat: point?.lat ?? null,
+      lng: point?.lng ?? null,
+      beforeUrl: file ? URL.createObjectURL(file) : null,
+      createdAt: new Date().toISOString(),
+      updates: [{ status: 'new', label: 'جديد', at: new Date().toISOString(), note: 'تم تسجيل البلاغ بنجاح وإرساله للجهة المختصة.' }]
+    };
+
     $('#code').textContent = data;
     form.hidden = true;
     $('#done').hidden = false;
+
+    if (!$('#dlReceipt')) {
+      $('#done').insertAdjacentHTML('beforeend',
+        ' <button type="button" class="btn sky" id="dlReceipt" style="margin-top:.5rem">تحميل إيصال البلاغ (PDF)</button>');
+      $('#dlReceipt').onclick = () => {
+        if (typeof window.downloadEinReportPDF === 'function') {
+          window.downloadEinReportPDF(lastSubmittedReport);
+        } else {
+          toast('تأكد من إضافة js/pdf.js في index.html', true);
+        }
+      };
+    }
+
     loadStats();
   } catch (err) {
     toast(err.message || 'حصلت مشكلة، حاول تاني', true);
@@ -162,7 +198,32 @@ async function track() {
       `<li><b>${statusName(u.status, data.kind)}</b> <small class="muted">${fmtDate(u.at)}</small><br>${esc(u.note)}</li>`).join('')}</ul>
     ${askCitizen ? `<div class="note">المسؤول قال إنها اتحلت. ده صح؟
       <p class="actions"><button class="btn sky small" data-fixed="true">أيوه اتحلت</button>
-      <button class="btn coral small" data-fixed="false">لأ لسه</button></p></div>` : ''}`;
+      <button class="btn coral small" data-fixed="false">لأ لسه</button></p></div>` : ''}
+    <p style="margin-top:1rem"><button type="button" class="btn sky small" id="dlTrack">تحميل تقرير المتابعة (PDF)</button></p>`;
+
+  $('#dlTrack').onclick = () => {
+    if (typeof window.downloadEinReportPDF === 'function') {
+      window.downloadEinReportPDF({
+        docTitle: 'تقرير متابعة بلاغ',
+        code: args.p_code,
+        typeName: data.type,
+        status: data.status,
+        statusLabel: statusName(data.status, data.kind),
+        phone: args.p_phone,
+        city: data.city,
+        governorate: '',
+        address: 'راجع كود البلاغ في لوحة المتابعة',
+        updates: (data.updates || []).map(u => ({
+          status: u.status,
+          label: statusName(u.status, data.kind),
+          at: u.at,
+          note: u.note
+        }))
+      });
+    } else {
+      toast('تأكد من إضافة js/pdf.js في index.html', true);
+    }
+  };
 
   $('#result').querySelectorAll('[data-fixed]').forEach(b => b.onclick = async () => {
     const { error } = await db.rpc('citizen_confirm', { ...args, p_fixed: b.dataset.fixed === 'true' });
