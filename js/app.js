@@ -6,6 +6,25 @@ let kind = 'problem';
 let point = null;
 let map, marker;
 
+// Clean inline SVG checkmark matching Ein El-Balad palette
+const doneSvgHtml = `<div id="doneSvg" style="display:flex;justify-content:center;margin:0 auto .75rem;">
+  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="32" cy="32" r="30" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="3"/>
+    <path d="M20 33.5L28 41.5L44.5 23.5" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="50" cy="14" r="4" fill="#fb7185"/>
+  </svg>
+</div>`;
+
+// Replace any green checkmark emoji in the #done box with the custom SVG
+(function upgradeDoneIcon() {
+  const doneEl = $('#done');
+  if (!doneEl) return;
+  doneEl.innerHTML = doneEl.innerHTML.replace(/[✅✔️✔]/g, '');
+  if (!$('#doneSvg')) {
+    doneEl.insertAdjacentHTML('afterbegin', doneSvgHtml);
+  }
+})();
+
 // ---- Built-in problems ----
 $('#cats').innerHTML = Object.entries(CATEGORIES).map(([key, c]) =>
   `<button type="button" class="cat" data-cat="${key}">
@@ -55,7 +74,7 @@ if (window.L) {
 }
 function setPoint(lat, lng) {
   point = { lat, lng };
-  $('#where').textContent = 'تم تحديد المكان ✔';
+  $('#where').textContent = 'تم تحديد المكان';
   if (!map) return;
   if (marker) marker.remove();
   marker = L.circleMarker([lat, lng], { radius: 10, color: '#f43f5e', fillOpacity: .8 }).addTo(map);
